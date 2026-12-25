@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # FPL-accelerated pendulum training: Stage I (FPL pre-training) + Stage II (MILP).
-# Reproduces the "With FPL" pendulum row of Table I in the paper.
+# Reproduces the "With FPL" pendulum row of Table II in the paper.
 #
 # Prerequisites (see README.md):
 #   - Python env with requirements.txt installed and gurobipy available

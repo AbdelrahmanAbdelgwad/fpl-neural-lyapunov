@@ -24,7 +24,7 @@ The pipeline has two stages:
    surrogate until the system is certified.
 
 Prepending Stage I reduces wall-clock training time by ~95% on the pendulum
-and ~94% on the path-following unicycle benchmarks (see paper, Table I).
+and ~94% on the path-following unicycle benchmarks (see paper, Table II).
 
 > **Note.** This repository was forked from an earlier codebase. Irrelevant
 > examples have been removed; what remains is what's needed to reproduce the
@@ -38,16 +38,19 @@ and ~94% on the path-following unicycle benchmarks (see paper, Table I).
 │   ├── pendulum/
 │   │   ├── train_pendulum_monotonic.sh         # Baseline (no FPL)
 │   │   └── train_pendulum_monotonic_fpl.sh     # FPL-accelerated
-│   └── path_following/
-│       ├── train_path_following_unicycle_monotonic_40.sh   # Baseline
-│       └── train_path_following_unicycle_monotonic_fpl.sh  # FPL-accelerated
+│   ├── path_following/
+│   │   ├── train_path_following_unicycle_monotonic_40.sh   # Baseline
+│   │   └── train_path_following_unicycle_monotonic_fpl.sh  # FPL-accelerated
+│   └── cart_pole/                       # Supplementary, not in the paper
+│       ├── train_cart_pole_monotonic.sh
+│       └── train_cart_pole_monotonic_fpl.sh
 ├── neural_network_lyapunov/             # Library + example systems
 │   ├── monotonic_lyapunov/              # Monotonic NN Lyapunov core
 │   ├── monotonic_lyapunov_init/         # Pre-training/init utilities
 │   └── examples/
 │       ├── pendulum/
 │       ├── path_following_unicycle/
-│       └── cart_pole/                   # Used for teleop demos only
+│       └── cart_pole/                   # Supplementary, not in the paper
 ├── paper_viz.py                         # Generates Figs. 1–3 of the paper
 ├── acc_viz.py                           # Support module for paper_viz.py
 └── requirements.txt
@@ -73,33 +76,30 @@ preserved so the parallel import chains keep working; do not merge them.
 
 ### 1. Python environment
 
-Python 3.8 is recommended (the original monotonic baseline was developed on
-3.8). Create and activate an environment with your preferred tool, e.g.:
+The original experiments used Python 3.8. The code also runs on current
+versions (tested with Python 3.12 / PyTorch 2.4 / NumPy 1.26 and
+Python 3.13 / PyTorch 2.16 / NumPy 2.5). For example:
 
 ```bash
-conda create -n fpl-lyap python=3.8 -y
+conda create -n fpl-lyap python=3.12 -y
 conda activate fpl-lyap
-```
-
-Install requirements:
-
-```bash
 pip install -r requirements.txt
 ```
 
 ### 2. Gurobi license
 
-`requirements.txt` already installs the `gurobipy` package, but Stage II MILP
-verification needs a **licensed** Gurobi (≥ 9.5). Obtain a free academic or
-commercial license from https://www.gurobi.com/ and activate it on this
-machine (`grbgetkey ...`). Verify:
+Every training script ends with Stage II, which solves MILPs with Gurobi, so
+training needs a valid Gurobi license. Academic licenses are free: see
+https://www.gurobi.com/ and activate yours with `grbgetkey ...`.
+
+`gurobipy` from pip also bundles a size-limited trial license with an expiry
+date. The one in `gurobipy` 14.0 is large enough for the pendulum and unicycle
+problems here. The one in `gurobipy` 11.0, the newest release for Python 3.8,
+has expired, so on Python 3.8 you need your own license. Check with:
 
 ```bash
-python -c "import gurobipy; gurobipy.Model()"   # no license error
+python -c "import gurobipy; gurobipy.Model()"   # prints the license in use, or an error
 ```
-
-Stage I (FPL pre-training) does not use Gurobi; you can run it without a
-license.
 
 ### 3. PYTHONPATH
 
@@ -116,7 +116,7 @@ export PYTHONPATH="$(pwd):${PYTHONPATH}"
 All commands below assume you have activated your Python environment and are
 at the repository root.
 
-### Training (Table I)
+### 1. Training (Table II)
 
 Pendulum:
 
@@ -142,10 +142,25 @@ Trained weights are written under
 `neural_network_lyapunov/examples/<system>/data/`. Wall-clock time is printed
 at the end of each run (measured via the `SECONDS` builtin).
 
-### Paper figures (Figs. 1–3)
+**Run both the baseline and the FPL script for a system before plotting it.**
+Trained checkpoints are not included in the repository, and the commands below
+load them from the directories above.
+
+Notes on repeatability:
+
+- Training always uses random seed 0: `utils.setup_relu` and the monotonic layer
+  call `torch.manual_seed(0)`. Repeating a run on the same machine with the same
+  library versions gives the same weights.
+- Weights can change with library versions, and so can the exact values in the
+  figures.
+
+### 2. Paper figures (Figs. 1–3)
 
 `paper_viz.py` evaluates learned controllers in closed loop and generates the
-settling-time, control-effort, and phase-diagram plots used in the paper.
+settling-time, control-effort, and phase-diagram plots used in the paper
+(`*_roa_continuous`, `*_effort_map` and `*_phase_diagrams` in `--save_dir`).
+It also saves Lyapunov surface plots, and a GIF of them with `--gif`.
+`--gpu` falls back to the CPU when CUDA is unavailable.
 
 ```bash
 # Pendulum (Fig. 1a, 2a, 3a)
@@ -163,10 +178,11 @@ python paper_viz.py --env unicycle --bound_level 40 --gpu --precision float64 \
     --save_dir paper_figs/unicycle/ --gif
 ```
 
-### Per-system comparison plots
+### 3. Per-system comparison plots
 
 Side-by-side comparisons between a controller trained without FPL and one
-trained with FPL (expects both checkpoints to exist under `data/`):
+trained with FPL. Each script saves a PNG to the current directory and then
+opens a window; set `MPLBACKEND=Agg` on a machine without a display.
 
 ```bash
 python neural_network_lyapunov/examples/pendulum/pendulum_viz_compare.py \
@@ -174,12 +190,9 @@ python neural_network_lyapunov/examples/pendulum/pendulum_viz_compare.py \
 
 python neural_network_lyapunov/examples/path_following_unicycle/path_following_viz_compare.py \
     --bound_level 40 --save_figs
-
-python neural_network_lyapunov/examples/cart_pole/cart_pole_viz_compare.py \
-    --bound_level 100 --save_figs
 ```
 
-### Interactive teleop / closed-loop rollout
+### 4. Interactive teleop / closed-loop rollout
 
 Roll out a learned controller from a user-specified initial condition:
 
@@ -197,13 +210,30 @@ python neural_network_lyapunov/examples/path_following_unicycle/teleop_path_foll
     --clamp-bounds --controller NN \
     --controller-path neural_network_lyapunov/examples/path_following_unicycle/data/monotonic/monotonic_bound40_fpl/monotonic_bound40_fpl_controller.pt \
     --init 0.8 -0.8
+```
 
-# Cart-pole (demo only — uses pre-trained model, not a paper experiment)
+## Supplementary: cart-pole
+
+Cart-pole is not one of the paper's experiments. The teleop demo needs no
+training:
+
+```bash
 python neural_network_lyapunov/examples/cart_pole/teleop_cartpole.py \
     --controller zero \
     --model neural_network_lyapunov/examples/cart_pole/data/preprocess/cart_pole_forward_model_3d.pt \
     --clamp-bounds --model-output accel --model-input theta \
     --x-init 0.0 3.0 0.0 0.0 --dt 0.01 --umax 30 --compare
+```
+
+The comparison plot needs both bound-100 checkpoints. Each script below trains
+bound levels 1 to 100 in sequence:
+
+```bash
+bash bash_files/cart_pole/train_cart_pole_monotonic.sh
+bash bash_files/cart_pole/train_cart_pole_monotonic_fpl.sh
+
+python neural_network_lyapunov/examples/cart_pole/cart_pole_viz_compare.py \
+    --bound_level 100 --save_figs
 ```
 
 ## Hardware used in the paper

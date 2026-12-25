@@ -201,9 +201,9 @@ def _move_obj_to_device(obj, device):
 
 def load_models(spec: RunSpec, device: torch.device):
     paths = spec.model_paths()
-    controller = torch.load(paths["controller"], map_location="cpu")
-    lyapunov = torch.load(paths["lyapunov"], map_location="cpu")
-    R = torch.load(paths["R"], map_location="cpu")
+    controller = torch.load(paths["controller"], map_location="cpu", weights_only=False)
+    lyapunov = torch.load(paths["lyapunov"], map_location="cpu", weights_only=False)
+    R = torch.load(paths["R"], map_location="cpu", weights_only=False)
     if isinstance(controller, torch.nn.Module):
         controller = controller.to(device).eval()
     if isinstance(lyapunov, torch.nn.Module):
@@ -220,7 +220,7 @@ def load_forward_system(env: str, device: torch.device, dt: float):
 
     if env == "pendulum":
         path = os.path.join(here, "neural_network_lyapunov/examples/pendulum/data/pendulum_second_order_forward_relu2.pt")
-        data = torch.load(path, map_location="cpu")
+        data = torch.load(path, map_location="cpu", weights_only=False)
         dynamics_model = utils.setup_relu(
             data["linear_layer_width"], params=None,
             negative_slope=data["negative_slope"], bias=True,
@@ -245,7 +245,7 @@ def load_forward_system(env: str, device: torch.device, dt: float):
         import neural_network_lyapunov.examples.path_following_unicycle.path_following as pf
         # Pick a working dtype for the forward model: prefer user-selected DTYPE; cast the model to it.
         path = os.path.join(here, "neural_network_lyapunov/examples/path_following_unicycle/data/preprocess/path_following_unicycle_forward_model.pt")
-        dynamics_model = torch.load(path, map_location="cpu").to(device).eval()
+        dynamics_model = torch.load(path, map_location="cpu", weights_only=False).to(device).eval()
         try:
             DTYPE  # from your args.precision setup
         except NameError:
@@ -524,7 +524,7 @@ def setup_bins(bin_edges: List[float]) -> Tuple[np.ndarray, ListedColormap, Boun
     K = len(edges) + 1                                    # time bins + 1 FAIL bin
 
     # colormap: time bins from viridis + red for FAIL
-    base = cm.get_cmap("viridis", K-1)
+    base = plt.get_cmap("viridis", K-1)
     colors = [base(i) for i in range(base.N)]
     colors.append((0.9, 0.1, 0.1, 1.0))                   # red = FAIL
     cmap = ListedColormap(colors)

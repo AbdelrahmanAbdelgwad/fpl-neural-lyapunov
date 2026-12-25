@@ -1,9 +1,10 @@
-torch >= 1.8
-numpy >= 1.18
-scipy >= 1.4
-cvxpy >= 1.1
-matplotlib >= 3.2
-wandb >= 0.21.0
+torch>=2.0
+numpy>=1.18
+scipy>=1.6
+cvxpy>=1.1
+matplotlib>=3.5
+wandb>=0.21.0
 tqdm
 pygame
-gurobipy
+# Stage II needs a valid Gurobi license; see README.md.
+gurobipy>=9.5

@@ -96,7 +96,7 @@ class ForwardModelCartPole:
         self._uses_theta_only: Optional[bool] = None
 
         if model_path and (str(model_path).lower() != "none"):
-            data = torch.load(model_path, map_location=self.device)
+            data = torch.load(model_path, map_location=self.device, weights_only=False)
             if isinstance(data, nn.Module):
                 self.model = data.eval()
             elif isinstance(data, dict) and "state_dict" in data:
@@ -188,7 +188,7 @@ def make_lqr_controller(plant: Cart_Pole, Q: np.ndarray, R: np.ndarray,
 
 def make_nn_controller(model_path: str, x_eq=(0, 0, 0, 0), u_eq=0.0,
                         device="cpu", dtype=torch.float64):
-    data = torch.load(model_path, map_location=device)
+    data = torch.load(model_path, map_location=device, weights_only=False)
     if isinstance(data, nn.Module):
         net = data.eval()
     else:

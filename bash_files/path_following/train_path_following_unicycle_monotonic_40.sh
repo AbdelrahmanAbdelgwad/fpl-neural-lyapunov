@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Baseline (no FPL) unicycle training at bound_level=40: Stage II only.
-# Reproduces the "Without FPL" unicycle row of Table I in the paper.
+# Reproduces the "Without FPL" unicycle row of Table II in the paper.
 #
 # Prerequisites (see README.md):
 #   - Python env with requirements.txt installed and gurobipy available

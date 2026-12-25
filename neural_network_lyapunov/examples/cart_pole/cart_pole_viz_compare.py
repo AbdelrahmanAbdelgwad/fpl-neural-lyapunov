@@ -396,7 +396,7 @@ def create_full_comparison_plots_optimized(bound_level=3, V_lambda=0.6):
                 settling_idx = np.where(errors < 0.01)[0]
                 settling_time = t[settling_idx[0]] if len(settling_idx) > 0 else 10.0
                 settling_list.append(settling_time)
-                effort_list.append(np.trapz(np.abs(u), t))
+                effort_list.append(scipy.integrate.trapezoid(np.abs(u), t))
         
         settling_times.append(np.mean(settling_list))
         control_efforts.append(np.mean(effort_list))

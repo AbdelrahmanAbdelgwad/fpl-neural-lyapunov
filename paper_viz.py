@@ -305,7 +305,7 @@ def plot_roa_continuous(args, forward_system, x_eq_t, u_eq_t,
     t_all = np.concatenate([t_nf[conv_nf], t_f[conv_f]]) if (np.any(conv_nf) or np.any(conv_f)) else np.array([0.0, 1.0])
     vmin, vmax = float(np.min(t_all)), float(np.max(t_all))
 
-    base = cm.get_cmap('summer')  # green: fast
+    base = plt.get_cmap('summer')  # green: fast
     cmap = ListedColormap(base(np.linspace(0.30, 1.00, 256)))
 
     xl, yl = axis_labels(args.env)
@@ -410,7 +410,7 @@ def plot_effort_map(args, forward_system, x_eq_t, u_eq_t,
     eff_all = np.concatenate([eff_nf[good_nf], eff_f[good_f]]) if (good_nf.any() or good_f.any()) else np.array([0.0, 1.0])
     vmin, vmax = float(np.min(eff_all)), float(np.max(eff_all))
 
-    base = cm.get_cmap('summer')
+    base = plt.get_cmap('summer')
     cmap = ListedColormap(base(np.linspace(0.30, 1.00, 256)))
 
     xl, yl = axis_labels(args.env)

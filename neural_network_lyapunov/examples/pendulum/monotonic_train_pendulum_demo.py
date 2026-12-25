@@ -373,7 +373,7 @@ if __name__ == "__main__":
     parser.add_argument(
         "--use_fpl",
         action="store_true",
-        help="Use Follow-the-Perturbed-Leader (FPL) training loop for Lyapunov/controller.",
+        help="Use Fulfillment Priority Logic (FPL) training loop for Lyapunov/controller.",
     )
     parser.add_argument(
         "--learning_rate",
@@ -431,7 +431,7 @@ if __name__ == "__main__":
     if args.generate_dynamics_data:
         model_dataset = generate_pendulum_dynamics_data(dt)
     if args.load_dynamics_data is not None:
-        data = torch.load(args.load_dynamics_data)
+        data = torch.load(args.load_dynamics_data, weights_only=False)
         model_dataset = torch.utils.data.TensorDataset(data["input"], data["output"])
     # Setup forward dynamics model
     dynamics_model = utils.setup_relu(
@@ -441,7 +441,7 @@ if __name__ == "__main__":
         train_forward_model(dynamics_model, model_dataset)
     else:
         dynamics_model_data = torch.load(
-            dir_path + "/data/pendulum_second_order_forward_relu2.pt"
+            dir_path + "/data/pendulum_second_order_forward_relu2.pt", weights_only=False
             # dir_path
             # + "/data/pendulum_second_order_forward_relu.pt"
         )
@@ -457,7 +457,7 @@ if __name__ == "__main__":
         state_samples, control_samples, cost_samples = generate_controller_dataset()
     elif args.load_controller_cost_data:
         controller_cost_data = torch.load(
-            dir_path + "/data/pendulum_controller_cost_data.pt"
+            dir_path + "/data/pendulum_controller_cost_data.pt", weights_only=False
         )
         state_samples = controller_cost_data["state_samples"]
         control_samples = controller_cost_data["control_samples"]
@@ -480,7 +480,7 @@ if __name__ == "__main__":
         #     bias=True,
         #     dtype=torch.float64)
         # controller_relu.load_state_dict(controller_data["state_dict"])
-        controller_relu = torch.load(args.load_controller_relu)
+        controller_relu = torch.load(args.load_controller_relu, weights_only=False)
 
     plant = pendulum.Pendulum(torch.float64)
     lqr_gain = plant.lqr_control(np.diag([1.0, 10.0]), np.array([[1.0]]), x_des=[np.pi, 0])
@@ -508,7 +508,7 @@ if __name__ == "__main__":
     )
 
     if args.load_lyapunov_R is not None:
-        R = torch.load(args.load_lyapunov_R)
+        R = torch.load(args.load_lyapunov_R, weights_only=False)
         # R = project_to_psd(R)
         print("Loaded R is: ", R)
     else:
@@ -544,7 +544,7 @@ if __name__ == "__main__":
         # lyapunov_relu.load_state_dict(lyapunov_data["state_dict"])
         # V_lambda = lyapunov_data["V_lambda"]
         # R = lyapunov_data["R"]
-        lyapunov_relu = torch.load(args.load_lyapunov_relu)
+        lyapunov_relu = torch.load(args.load_lyapunov_relu, weights_only=False)
 
     closed_loop_system = feedback_system.FeedbackSystem(
         forward_system,

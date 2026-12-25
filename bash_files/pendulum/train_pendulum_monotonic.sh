@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Baseline (no FPL) pendulum training: Stage II only (MILP certify-repair).
-# Reproduces the "Without FPL" pendulum row of Table I in the paper.
+# Reproduces the "Without FPL" pendulum row of Table II in the paper.
 #
 # Prerequisites (see README.md):
 #   - Python env with requirements.txt installed and gurobipy available

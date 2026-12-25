@@ -95,7 +95,7 @@ class ForwardModelPendulum:
             self.model = None
             self.phi_eq = None
         else:
-            dynamics_model_data = torch.load(model_path)
+            dynamics_model_data = torch.load(model_path, weights_only=False)
             self.model = utils.setup_relu(
                 dynamics_model_data["linear_layer_width"],
                 params=None,
@@ -419,13 +419,13 @@ def main():
         controller_path = args.controller_model
         try:
             # FIX: Try loading as full model first
-            controller_model = torch.load(controller_path)
+            controller_model = torch.load(controller_path, weights_only=False)
             controller = create_monotonic_controller(controller_model)
             print("Loaded NN controller as full model")
         except:
             # FIX: Fallback to loading as state dict
             try:
-                controller_data = torch.load(controller_path)
+                controller_data = torch.load(controller_path, weights_only=False)
                 controller_model = utils.setup_relu(
                     controller_data["linear_layer_width"],
                     params=None,
@@ -437,8 +437,8 @@ def main():
                 controller = create_monotonic_controller(controller_model)
                 print("Loaded NN controller from state dict")
             except Exception as e:
-                print(f"Failed to load NN controller: {e}")
-                controller = lambda x: 0.0
+                # Do not fall back to zero control: it would look like a failing controller.
+                raise SystemExit(f"Failed to load NN controller from {controller_path}: {e}")
 
     pygame.init()
     clock = pygame.time.Clock()

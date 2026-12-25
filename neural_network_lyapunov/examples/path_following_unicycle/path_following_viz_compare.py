@@ -18,7 +18,7 @@ def load_dynamics_model(dir_path, dt=0.01):
     """Load the ML dynamics model used for training."""
     dynamics_model_path = dir_path + "/data/preprocess/path_following_unicycle_forward_model.pt"
     device = torch.device("cpu")
-    dynamics_model = torch.load(dynamics_model_path, map_location=device)
+    dynamics_model = torch.load(dynamics_model_path, map_location=device, weights_only=False)
     dynamics_model = dynamics_model.to(device)
     
     # Create forward system wrapper
@@ -59,17 +59,17 @@ def load_models(bound_level, use_fpl=False):
     
     # Load controller
     controller_path = base_path + f"/monotonic_bound{bound_level}{suffix}_controller.pt"
-    controller_relu = torch.load(controller_path, map_location=device)
+    controller_relu = torch.load(controller_path, map_location=device, weights_only=False)
     controller_relu = controller_relu.to(device)
     
     # Load Lyapunov
     lyapunov_path = base_path + f"/monotonic_bound{bound_level}{suffix}_lyapunov.pt"
-    lyapunov_relu = torch.load(lyapunov_path, map_location=device)
+    lyapunov_relu = torch.load(lyapunov_path, map_location=device, weights_only=False)
     lyapunov_relu = lyapunov_relu.to(device)
     
     # Load R matrix
     R_path = base_path + f"/monotonic_bound{bound_level}{suffix}_R.pt"
-    R = torch.load(R_path, map_location=device)
+    R = torch.load(R_path, map_location=device, weights_only=False)
     R = R.to(device) if isinstance(R, torch.Tensor) else R
     
     return controller_relu, lyapunov_relu, R
@@ -360,7 +360,7 @@ def create_full_comparison_plots_optimized(bound_level=3, V_lambda=0.6, use_ml_d
                 settling_idx = np.where(errors < 0.001)[0]
                 settling_time = t[settling_idx[0]] if len(settling_idx) > 0 else 10.0
                 settling_list.append(settling_time)
-                effort_list.append(np.trapz(np.abs(u), t))
+                effort_list.append(scipy.integrate.trapezoid(np.abs(u), t))
         
         settling_times.append(np.mean(settling_list))
         control_efforts.append(np.mean(effort_list))

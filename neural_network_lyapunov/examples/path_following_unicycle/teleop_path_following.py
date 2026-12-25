@@ -150,7 +150,7 @@ class ForwardModelPF:
         if model_path is not None and not (
             isinstance(model_path, str) and model_path.lower() == "none"
         ):
-            self.model = torch.load(model_path, map_location=self.device)
+            self.model = torch.load(model_path, map_location=self.device, weights_only=False)
             self.model.eval()
             xeu = torch.tensor(
                 np.array([self.q_eq[0], self.q_eq[1], self.u_eq]), dtype=torch.float64
@@ -250,7 +250,7 @@ class Controller:
         self.nn = None
         self.nn_eq = None
         if mode == "NN" and nn_path:
-            self.nn = torch.load(nn_path, map_location=self.device)
+            self.nn = torch.load(nn_path, map_location=self.device, weights_only=False)
             self.nn.eval()
             qe = torch.tensor(self.q_eq, dtype=torch.float64)
             with torch.no_grad():

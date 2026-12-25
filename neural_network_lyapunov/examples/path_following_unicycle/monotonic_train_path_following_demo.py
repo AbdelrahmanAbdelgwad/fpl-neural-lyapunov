@@ -373,7 +373,7 @@ if __name__ == "__main__":
     if args.generate_dynamics_data:
         model_dataset = generate_pendulum_dynamics_data(dt)
     if args.load_dynamics_data is not None:
-        data = torch.load(args.load_dynamics_data)
+        data = torch.load(args.load_dynamics_data, weights_only=False)
         model_dataset = torch.utils.data.TensorDataset(data["input"], data["output"])
     # Setup forward dynamics model
     dynamics_model = utils.setup_relu(
@@ -400,13 +400,13 @@ if __name__ == "__main__":
         #     bias=dynamics_model_data["bias"],
         #     dtype=torch.float64)
         # dynamics_relu.load_state_dict(dynamics_model_data["state_dict"])
-        dynamics_relu = torch.load(dynamics_model_path, map_location=device)
+        dynamics_relu = torch.load(dynamics_model_path, map_location=device, weights_only=False)
 
     if args.generate_controller_cost_data:
         state_samples, control_samples, cost_samples = generate_controller_dataset()
     elif args.load_controller_cost_data:
         controller_cost_data = torch.load(
-            dir_path + "/data/pendulum_controller_cost_data.pt"
+            dir_path + "/data/pendulum_controller_cost_data.pt", weights_only=False
         )
         state_samples = controller_cost_data["state_samples"]
         control_samples = controller_cost_data["control_samples"]
@@ -429,7 +429,7 @@ if __name__ == "__main__":
         #     bias=True,
         #     dtype=torch.float64)
         # controller_relu.load_state_dict(controller_data["state_dict"])
-        controller_relu = torch.load(args.load_controller_relu)
+        controller_relu = torch.load(args.load_controller_relu, weights_only=False)
 
     plant = path_following.Path_Following(torch.float64)
     # lqr_gain = plant.lqr_control(np.diag([1., 10.]), np.array([[1.]]))
@@ -513,8 +513,8 @@ if __name__ == "__main__":
         # lyapunov_relu.load_state_dict(lyapunov_data["state_dict"])
         # V_lambda = lyapunov_data["V_lambda"]
         # R = lyapunov_data["R"]
-        R = torch.load(args.load_lyapunov_R)
-        lyapunov_relu = torch.load(args.load_lyapunov_relu)
+        R = torch.load(args.load_lyapunov_R, weights_only=False)
+        lyapunov_relu = torch.load(args.load_lyapunov_relu, weights_only=False)
     lyapunov_hybrid_system = lyapunov.LyapunovDiscreteTimeHybridSystem(
         closed_loop_system, lyapunov_relu
     )
