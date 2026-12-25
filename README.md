@@ -152,8 +152,9 @@ Notes on repeatability:
 - Training always uses random seed 0: `utils.setup_relu` and the monotonic layer
   call `torch.manual_seed(0)`. Repeating a run on the same machine with the same
   library versions gives the same weights.
-- Weights can change with library versions, and so can the exact values in the
-  figures.
+- Library versions and the CPU type change floating-point rounding, which can
+  change the trained weights and the values in the figures. The pendulum is
+  especially sensitive to this.
 
 ### 2. Paper figures (Figs. 1–3)
 
