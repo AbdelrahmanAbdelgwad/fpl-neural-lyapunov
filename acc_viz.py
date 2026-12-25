@@ -395,7 +395,7 @@ def simulate_single_analytical(env: str, controller, x_eq, u_eq, x0: np.ndarray,
         for k, x in enumerate(sol.y.T):
             xt = torch.tensor(x, dtype=ctrl_dtype).unsqueeze(0)
             u = controller(xt).squeeze() + u_bias
-            U[k] = float(u.cpu().numpy())
+            U[k] = u.item()
 
     settled = sol.t_events and len(sol.t_events[0]) > 0
     t_settle = float(sol.t_events[0][0]) if settled else float(T)
@@ -499,7 +499,7 @@ def simulate_single_ml(env, forward_system, controller, x_eq, u_eq, u_lo, u_up, 
         traj[k] = X.detach().cpu().numpy()
         u_ctrl = controller(X.unsqueeze(0).to(ctrl_dtype)).squeeze() - controller(x_eq_c) + u_eq_c
         u = torch.clamp(u_ctrl.to(state_dtype), u_lo, u_up)  # cast back to state dtype
-        U[k] = float(u.detach().cpu().numpy())
+        U[k] = u.item()
         X = forward_system.step_forward(X, u)
     return t, traj, U
 
