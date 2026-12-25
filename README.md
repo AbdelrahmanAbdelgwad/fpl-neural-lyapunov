@@ -72,15 +72,19 @@ Install requirements:
 pip install -r requirements.txt
 ```
 
-### 2. Gurobi
+### 2. Gurobi license
 
-Stage II verification uses Gurobi (≥ 9.5). Obtain a license from
-https://www.gurobi.com/ and install the Python API:
+`requirements.txt` already installs the `gurobipy` package, but Stage II MILP
+verification needs a **licensed** Gurobi (≥ 9.5). Obtain a free academic or
+commercial license from https://www.gurobi.com/ and activate it on this
+machine (`grbgetkey ...`). Verify:
 
 ```bash
-pip install gurobipy
-python -c "import gurobipy"   # should succeed silently
+python -c "import gurobipy; gurobipy.Model()"   # no license error
 ```
+
+Stage I (FPL pre-training) does not use Gurobi; you can run it without a
+license.
 
 ### 3. PYTHONPATH
 
