@@ -1272,7 +1272,11 @@ class Trainer:
                 self.best_violation = np.inf  # Reset best violation
                 break
 
-
+        print(
+            f"WARNING: not certified. Stopped after {iter_count} iterations with "
+            f"derivative cost {total_loss_return.lyap_loss.derivative_mip_obj} "
+            f"(tolerance {self.lyapunov_derivative_convergence_tol})."
+        )
         return (
             False,
             total_loss_return.loss.item(),

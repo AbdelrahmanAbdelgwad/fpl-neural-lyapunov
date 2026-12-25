@@ -146,6 +146,11 @@ at the end of each run (measured via the `SECONDS` builtin).
 Trained checkpoints are not included in the repository, and the commands below
 load them from the directories above.
 
+Stage II stops after 5000 iterations even if the system is not certified yet. It
+then prints `WARNING: not certified` and still saves the weights, and the
+pendulum baseline goes on to the next bound level. Check the log for that line
+before relying on the guarantees of a trained controller.
+
 Notes on repeatability:
 
 - Training always uses random seed 0: `utils.setup_relu` and the monotonic layer
