@@ -73,7 +73,6 @@ neural_network_lyapunov/examples/path_following_unicycle/data/monotonic/
 paper_figs/
 /comparison_fast_bound*.png
 /path_following_comparison_bound*.png
-/cart_pole_comparison_optimized_bound*.png
 
 # Experiment tracking
 gurobi.log

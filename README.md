@@ -38,19 +38,15 @@ and ~94% on the path-following unicycle benchmarks (see paper, Table II).
 │   ├── pendulum/
 │   │   ├── train_pendulum_monotonic.sh         # Baseline (no FPL)
 │   │   └── train_pendulum_monotonic_fpl.sh     # FPL-accelerated
-│   ├── path_following/
-│   │   ├── train_path_following_unicycle_monotonic_40.sh   # Baseline
-│   │   └── train_path_following_unicycle_monotonic_fpl.sh  # FPL-accelerated
-│   └── cart_pole/                       # Supplementary, not in the paper
-│       ├── train_cart_pole_monotonic.sh
-│       └── train_cart_pole_monotonic_fpl.sh
+│   └── path_following/
+│       ├── train_path_following_unicycle_monotonic_40.sh   # Baseline
+│       └── train_path_following_unicycle_monotonic_fpl.sh  # FPL-accelerated
 ├── neural_network_lyapunov/             # Library + example systems
 │   ├── monotonic_lyapunov/              # Monotonic NN Lyapunov core
 │   ├── monotonic_lyapunov_init/         # Pre-training/init utilities
 │   └── examples/
 │       ├── pendulum/
-│       ├── path_following_unicycle/
-│       └── cart_pole/                   # Supplementary, not in the paper
+│       └── path_following_unicycle/
 ├── paper_viz.py                         # Generates Figs. 1–3 of the paper
 ├── acc_viz.py                           # Support module for paper_viz.py
 └── requirements.txt
@@ -215,30 +211,6 @@ python neural_network_lyapunov/examples/path_following_unicycle/teleop_path_foll
     --clamp-bounds --controller NN \
     --controller-path neural_network_lyapunov/examples/path_following_unicycle/data/monotonic/monotonic_bound40_fpl/monotonic_bound40_fpl_controller.pt \
     --init 0.8 -0.8
-```
-
-## Supplementary: cart-pole
-
-Cart-pole is not one of the paper's experiments. The teleop demo needs no
-training:
-
-```bash
-python neural_network_lyapunov/examples/cart_pole/teleop_cartpole.py \
-    --controller zero \
-    --model neural_network_lyapunov/examples/cart_pole/data/preprocess/cart_pole_forward_model_3d.pt \
-    --clamp-bounds --model-output accel --model-input theta \
-    --x-init 0.0 3.0 0.0 0.0 --dt 0.01 --umax 30 --compare
-```
-
-The comparison plot needs both bound-100 checkpoints. Each script below trains
-bound levels 1 to 100 in sequence:
-
-```bash
-bash bash_files/cart_pole/train_cart_pole_monotonic.sh
-bash bash_files/cart_pole/train_cart_pole_monotonic_fpl.sh
-
-python neural_network_lyapunov/examples/cart_pole/cart_pole_viz_compare.py \
-    --bound_level 100 --save_figs
 ```
 
 ## Hardware used in the paper
