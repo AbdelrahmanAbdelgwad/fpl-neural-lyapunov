@@ -7,7 +7,7 @@ import inspect
 import time
 import os
 import neural_network_lyapunov.hybrid_linear_system as hybrid_linear_system
-import neural_network_lyapunov.monotonic_lyapunov.custom_lyapunov_only_working.custom_lyapunov as custom_lyapunov
+import neural_network_lyapunov.monotonic_lyapunov.custom_lyapunov as custom_lyapunov
 import neural_network_lyapunov.barrier as barrier
 import neural_network_lyapunov.feedback_system as feedback_system
 import neural_network_lyapunov.utils as utils

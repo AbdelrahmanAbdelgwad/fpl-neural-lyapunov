@@ -50,9 +50,24 @@ and ~94% on the path-following unicycle benchmarks (see paper, Table I).
 │       └── cart_pole/                   # Used for teleop demos only
 ├── paper_viz.py                         # Generates Figs. 1–3 of the paper
 ├── acc_viz.py                           # Support module for paper_viz.py
-├── requirements.txt
-└── setup.py                             # Writes config/setup_environments.sh
+└── requirements.txt
 ```
+
+### A note on the two `monotonic_utils*.py`
+
+`neural_network_lyapunov/monotonic_lyapunov/` contains two parallel
+implementations of the monotonic-layer helpers:
+
+- `monotonic_utils.py` — axis-aligned + random partition of direction vectors;
+  used only by the inner `custom_mip_utils.py` / `custom_relu_to_optimization*`
+  chain.
+- `monotonic_utils_0615.py` — unit-circle partition
+  (`theta = linspace(0, 2π)`); used by the paper's training entrypoints,
+  `path_following_viz_compare.py`, `pendulum_viz_compare.py`, and the
+  `monotonic_lyapunov_init/` training-time utilities.
+
+The paper's reproducibility depends on `monotonic_utils_0615.py`. Both are
+preserved so the parallel import chains keep working; do not merge them.
 
 ## Setup
 
@@ -89,11 +104,12 @@ license.
 ### 3. PYTHONPATH
 
 The training `bash_files/*` scripts add the repo root to `PYTHONPATH`
-automatically. If you run Python files directly, either:
+automatically. If you invoke any Python file directly, do the same from the
+repo root once per shell:
 
-- Run `python setup.py` once (writes `config/setup_environments.sh`),
-  then `source ./config/setup_environments.sh`; or
-- Set it manually: `export PYTHONPATH="$(pwd):${PYTHONPATH}"`.
+```bash
+export PYTHONPATH="$(pwd):${PYTHONPATH}"
+```
 
 ## Reproducing paper results
 
